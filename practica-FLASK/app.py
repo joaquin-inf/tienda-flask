@@ -11,13 +11,10 @@ app.config['MYSQL_DB'] = 'tienda_db'
 
 mysql = MySQL(app)
 
-# 🔧 CORRECCIÓN: dejamos solo UNA ruta '/'
 @app.route('/')
 def inicio():
     return render_template("index.html")
 
-
-# 🔧 NUEVO: endpoint para probar conexión a la BD
 @app.route('/testdb')
 def test():
     cursor = mysql.connection.cursor()
@@ -155,7 +152,6 @@ def producto_mas_caro():
 def productos_poco_stock():
     cursor = mysql.connection.cursor()
 
-    # 🔥 Filtra productos con stock menor a 10
     sql = "SELECT id, nombre, precio, stock FROM producto WHERE stock < 10"
     cursor.execute(sql)
 
@@ -180,13 +176,10 @@ def productos_poco_stock():
 def cantidad_productos_categoria():
     cursor = mysql.connection.cursor()
 
-    # 🔥 COUNT + GROUP BY para contar productos por categoría
-    sql = """
-        SELECT c.nombre, COUNT(p.id)
+    sql = """SELECT c.nombre, COUNT(p.id)
         FROM categoria c
         LEFT JOIN producto p ON p.categoria_id = c.id
-        GROUP BY c.id, c.nombre
-    """
+        GROUP BY c.id, c.nombre"""
     cursor.execute(sql)
 
     data = cursor.fetchall()
@@ -200,7 +193,6 @@ def cantidad_productos_categoria():
 
     cursor.close()
     return jsonify(resultado)
-
 
 if __name__ == "__main__":
     app.run(debug=True)
